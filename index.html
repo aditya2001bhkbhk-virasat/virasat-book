@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIRASAT book — Table &amp; Cabin Reservations</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAF7F2;
+      color: #1C1917;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #D6D3D1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="bg-stone-900 text-stone-100 border-b border-stone-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-600 flex items-center justify-center text-white font-bold text-lg shrink-0 shadow-sm">
+          V
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">VIRASAT <span class="text-amber-400 font-semibold">book</span></h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-800 text-stone-300 border border-stone-700">
+              Opposite Transport Nagar, Sukurhutu
+            </span>
+          </div>
+          <p class="text-xs text-stone-400 truncate" data-i18n="subtitle">Guest Reservations &amp; Cabin Planner · Opening Dec 17, 2026</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <!-- Firebase Sync Status Pill -->
+        <button id="syncStatusBtn" type="button"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 hover:bg-stone-700 border border-stone-700 transition-colors">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="syncLabel" class="truncate max-w-[170px]">Demo Mode (Local)</span>
+          <i data-lucide="settings-2" class="w-3.5 h-3.5 text-stone-400"></i>
+        </button>
+
+        <!-- Language Toggle -->
+        <button id="langToggleBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 transition-colors">
+          <i data-lucide="languages" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="langLabel">हिं / EN</span>
+        </button>
+
+        <!-- New Booking CTA -->
+        <button id="newBookingBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white shadow-sm transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="newBooking">New Booking</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+    <!-- Date, Shift & Search Bar -->
+    <section class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Quick Date Pills + Date Input -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 mr-1" data-i18n="dateLabel">Date:</span>
+          <div id="quickDatePills" class="flex items-center gap-1.5 flex-wrap"></div>
+          <input id="datePicker" type="date"
+            class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <!-- Shift Filter + Search -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div id="shiftPills" class="flex items-center gap-1 bg-stone-100 p-1 rounded-xl"></div>
+          <div class="relative flex-1 sm:w-56">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Search name, phone, table..."
+              class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-stone-500" data-i18n="kpiBookings">Total Bookings</p>
+          <p id="kpiTotalBookings" class="text-2xl font-bold text-stone-900 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-stone-500" data-i18n="kpiCovers">Expected Guests</p>
+          <p id="kpiTotalGuests" class="text-2xl font-bold text-stone-900 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+          <i data-lucide="users" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-stone-500" data-i18n="kpiCabins">Cabins Booked</p>
+          <p id="kpiCabinsBooked" class="text-2xl font-bold text-stone-900 mt-0.5">0 / 3</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
+          <i data-lucide="door-closed" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-stone-500" data-i18n="kpiWaitlist">Seated / Waitlist</p>
+          <p id="kpiSeatedWaitlist" class="text-2xl font-bold text-stone-900 mt-0.5">0 / 0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+          <i data-lucide="clock" class="w-5 h-5"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: Reservations List (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2 bg-stone-50/70">
+          <div id="statusTabs" class="flex items-center gap-1 flex-wrap"></div>
+          <button id="quickWalkinBtn" type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white transition-colors">
+            <i data-lucide="footprints" class="w-3.5 h-3.5"></i>
+            <span data-i18n="walkIn">+ Walk-in</span>
+          </button>
+        </div>
+
+        <div id="reservationsList" class="divide-y divide-stone-100 max-h-[640px] overflow-y-auto scrollbar-thin"></div>
+      </div>
+
+      <!-- Right: Floor & Cabin Map (5 cols) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-stone-900" data-i18n="floorTitle">Live Floor &amp; Cabin Map</h2>
+            <p class="text-xs text-stone-500" data-i18n="floorSub">Tap any table or cabin to book or filter</p>
+          </div>
+          <button id="clearTableFilterBtn" type="button" class="hidden text-xs font-semibold text-amber-700 hover:text-amber-800 underline">
+            Show All
+          </button>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex items-center gap-3 text-[11px] font-medium text-stone-600 flex-wrap">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> <span data-i18n="avail">Available</span></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> <span data-i18n="reserved">Reserved</span></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> <span data-i18n="seated">Seated</span></span>
+        </div>
+
+        <!-- 3 Private Cabins -->
+        <div class="space-y-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500" data-i18n="cabinsHeading">Private Cabins (3)</p>
+          <div id="cabinsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Dining Hall Tables -->
+        <div class="space-y-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500" data-i18n="tablesHeading">Dining Hall Tables (10)</p>
+          <div id="tablesGrid" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Booking Modal (New / Edit / Walk-in) -->
+  <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-stone-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+        <h3 id="modalTitle" class="text-base font-bold text-stone-900">New Table Reservation</h3>
+        <button id="closeBookingModalBtn" type="button" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200/60">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="bookingForm" class="p-5 space-y-4 overflow-y-auto scrollbar-thin">
+        <input type="hidden" id="formBookingId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="guestNameLabel">Guest Name *</label>
+            <input id="formGuestName" type="text" required placeholder="e.g. Rajeshwar Singh"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="phoneLabel">Phone Number *</label>
+            <input id="formPhone" type="tel" required placeholder="e.g. 98351 44210"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="dateField">Date *</label>
+            <input id="formDate" type="date" required
+              class="w-full px-2.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="timeField">Time *</label>
+            <input id="formTime" type="time" required
+              class="w-full px-2.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="guestsField">Guests *</label>
+            <input id="formGuests" type="number" min="1" max="25" required value="4"
+              class="w-full px-2.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="tableField">Table / Cabin</label>
+            <select id="formTable"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="occasionField">Occasion / Tag</label>
+            <select id="formOccasion"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="Family Dining">Family Dining</option>
+              <option value="Opening VIP">Opening VIP</option>
+              <option value="Birthday / Anniversary">Birthday / Anniversary</option>
+              <option value="Corporate / Business">Corporate / Business</option>
+              <option value="Walk-in">Walk-in</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="statusField">Booking Status</label>
+          <select id="formStatus"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="confirmed">Confirmed</option>
+            <option value="seated">Seated</option>
+            <option value="waitlist">Waitlist</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="notesField">Special Notes</label>
+          <textarea id="formNotes" rows="2" placeholder="Dietary preference, high chair, cake request..."
+            class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        </div>
+
+        <div id="conflictWarning" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <span id="conflictText"></span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-200">
+          <button id="cancelModalBtn" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 transition-colors" data-i18n="cancel">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-amber-600 hover:bg-amber-500 shadow-sm transition-colors" data-i18n="saveBooking">
+            Save Reservation
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Sync Settings Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-stone-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="database" class="w-5 h-5 text-amber-600"></i>
+          <h3 class="text-base font-bold text-stone-900">Firebase RTDB Sync (`virasat-pos-sync`)</h3>
+        </div>
+        <button id="closeSyncModalBtn" type="button" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200/60">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto scrollbar-thin text-sm">
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-600 space-y-1">
+          <p><strong class="text-stone-900">Project:</strong> virasat-pos-sync (<span class="font-mono">asia-southeast1</span>)</p>
+          <p>Connects via Firebase Realtime Database REST API. If your rules require auth, paste a Database Secret or ID Token below. Otherwise, Demo Mode keeps everything working locally.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Realtime Database URL</label>
+          <input id="fbUrlInput" type="url"
+            class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Bookings Node Path</label>
+            <input id="fbNodeInput" type="text" value="reservations"
+              class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Auth Token (Optional)</label>
+            <input id="fbAuthInput" type="password" placeholder="Optional secret / token"
+              class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div id="syncTestResult" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200">
+          <div class="flex items-center gap-2">
+            <button id="exportJsonBtn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 hover:bg-stone-100 text-stone-700">
+              Export JSON
+            </button>
+            <button id="resetDemoBtn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 hover:bg-stone-100 text-stone-700">
+              Reset Demo Data
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="useDemoModeBtn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 hover:bg-stone-300 text-stone-800">
+              Use Demo Mode
+            </button>
+            <button id="connectLiveBtn" type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white shadow-sm">
+              Connect &amp; Sync Live
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // ---------- Constants & Initial Seed ----------
+    const STORAGE_KEY = 'virasat_book_reservations_v1';
+    const CONFIG_KEY = 'virasat_book_fb_config_v1';
+    const DEFAULT_FB_URL = 'https://virasat-pos-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+    const FLOOR_SPACES = [
+      { id: 'CABIN-1', name: 'Cabin 1 (Royal)', type: 'cabin', capacity: '6–8', short: 'C1' },
+      { id: 'CABIN-2', name: 'Cabin 2 (Family)', type: 'cabin', capacity: '6–8', short: 'C2' },
+      { id: 'CABIN-3', name: 'Cabin 3 (Grand)', type: 'cabin', capacity: '8–10', short: 'C3' },
+      { id: 'T1', name: 'Table T1', type: 'table', capacity: '2–4', short: 'T1' },
+      { id: 'T2', name: 'Table T2', type: 'table', capacity: '2–4', short: 'T2' },
+      { id: 'T3', name: 'Table T3', type: 'table', capacity: '2–4', short: 'T3' },
+      { id: 'T4', name: 'Table T4', type: 'table', capacity: '2–4', short: 'T4' },
+      { id: 'T5', name: 'Table T5', type: 'table', capacity: '4–6', short: 'T5' },
+      { id: 'T6', name: 'Table T6', type: 'table', capacity: '4–6', short: 'T6' },
+      { id: 'T7', name: 'Table T7', type: 'table', capacity: '4–6', short: 'T7' },
+      { id: 'T8', name: 'Table T8', type: 'table', capacity: '4–6', short: 'T8' },
+      { id: 'T9', name: 'Table T9', type: 'table', capacity: '6–8', short: 'T9' },
+      { id: 'T10', name: 'Table T10', type: 'table', capacity: '6–8', short: 'T10' }
+    ];
+
+    const SEED_RESERVATIONS = [
+      {
+        id: 'VB-101',
+        guestName: 'Anil Kumar Verma',
+        phone: '98351 22410',
+        date: '2026-12-17',
+        time: '13:00',
+        guests: 6,
+        tableId: 'CABIN-1',
+        occasion: 'Opening VIP',
+        status: 'confirmed',
+        notes: 'Opening day lunch with family; prefers mild spice.'
+      },
+      {
+        id: 'VB-102',
+        guestName: 'Priya & Amitabh Tiwari',
+        phone: '94311 78920',
+        date: '2026-12-17',
+        time: '19:30',
+        guests: 8,
+        tableId: 'CABIN-3',
+        occasion: 'Birthday / Anniversary',
+        status: 'confirmed',
+        notes: 'Anniversary dinner; arrange cake table setup.'
+      },
+      {
+        id: 'VB-103',
+        guestName: 'Sandeep Mahto',
+        phone: '91220 55431',
+        date: '2026-12-17',
+        time: '20:00',
+        guests: 4,
+        tableId: 'T5',
+        occasion: 'Family Dining',
+        status: 'seated',
+        notes: 'Near window if possible.'
+      },
+      {
+        id: 'VB-104',
+        guestName: 'Ramesh Agarwal & Group',
+        phone: '99341 66102',
+        date: '2026-12-17',
+        time: '20:30',
+        guests: 6,
+        tableId: 'CABIN-2',
+        occasion: 'Corporate / Business',
+        status: 'confirmed',
+        notes: 'Transport Nagar association dinner.'
+      },
+      {
+        id: 'VB-105',
+        guestName: 'Neha Sharma',
+        phone: '87890 11234',
+        date: '2026-12-17',
+        time: '20:45',
+        guests: 3,
+        tableId: '',
+        occasion: 'Walk-in',
+        status: 'waitlist',
+        notes: 'Waiting for 4-seater table.'
+      },
+      {
+        id: 'VB-106',
+        guestName: 'Vikash Prasad',
+        phone: '98355 90871',
+        date: '2026-12-15',
+        time: '19:00',
+        guests: 4,
+        tableId: 'T2',
+        occasion: 'Opening VIP',
+        status: 'seated',
+        notes: 'Pre-opening tasting session.'
+      },
+      {
+        id: 'VB-107',
+        guestName: 'Dr. Kavita Sinha',
+        phone: '94315 33092',
+        date: '2026-12-16',
+        time: '20:00',
+        guests: 5,
+        tableId: 'T6',
+        occasion: 'Family Dining',
+        status: 'confirmed',
+        notes: 'Jain thali options requested.'
+      }
+    ];
+
+    const I18N = {
+      en: {
+        subtitle: 'Guest Reservations & Cabin Planner · Opening Dec 17, 2026',
+        newBooking: 'New Booking',
+        dateLabel: 'Date:',
+        kpiBookings: 'Total Bookings',
+        kpiCovers: 'Expected Guests',
+        kpiCabins: 'Cabins Booked',
+        kpiWaitlist: 'Seated / Waitlist',
+        walkIn: '+ Walk-in',
+        floorTitle: 'Live Floor & Cabin Map',
+        floorSub: 'Tap any table or cabin to book or filter',
+        avail: 'Available',
+        reserved: 'Reserved',
+        seated: 'Seated',
+        cabinsHeading: 'Private Cabins (3)',
+        tablesHeading: 'Dining Hall Tables (10)',
+        guestNameLabel: 'Guest Name *',
+        phoneLabel: 'Phone Number *',
+        dateField: 'Date *',
+        timeField: 'Time *',
+        guestsField: 'Guests *',
+        tableField: 'Table / Cabin',
+        occasionField: 'Occasion / Tag',
+        statusField: 'Booking Status',
+        notesField: 'Special Notes',
+        cancel: 'Cancel',
+        saveBooking: 'Save Reservation'
+      },
+      hi: {
+        subtitle: 'टेबल रिजर्वेशन और केबिन प्लानर · ओपनिंग 17 दिसंबर 2026',
+        newBooking: 'नई बुकिंग',
+        dateLabel: 'तारीख:',
+        kpiBookings: 'कुल बुकिंग',
+        kpiCovers: 'कुल मेहमान',
+        kpiCabins: 'बुक किए गए केबिन',
+        kpiWaitlist: 'सीटेड / वेटलिस्ट',
+        walkIn: '+ वॉक-इन',
+        floorTitle: 'लाइव फ्लोर और केबिन मैप',
+        floorSub: 'बुक करने या फ़िल्टर करने के लिए टेबल/केबिन चुनें',
+        avail: 'खाली',
+        reserved: 'रिजर्व्ड',
+        seated: 'मेहमान बैठे हैं',
+        cabinsHeading: 'प्राइवेट केबिन (3)',
+        tablesHeading: 'डाइनिंग हॉल टेबल (10)',
+        guestNameLabel: 'मेहमान का नाम *',
+        phoneLabel: 'फ़ोन नंबर *',
+        dateField: 'तारीख *',
+        timeField: 'समय *',
+        guestsField: 'मेहमानों की संख्या *',
+        tableField: 'टेबल / केबिन',
+        occasionField: 'अवसर / टैग',
+        statusField: 'बुकिंग स्टेटस',
+        notesField: 'विशेष निर्देश (नोट्स)',
+        cancel: 'रद्द करें',
+        saveBooking: 'बुकिंग सेव करें'
+      }
+    };
+
+    // ---------- Application State ----------
+    const state = {
+      lang: 'en',
+      selectedDate: '2026-12-17',
+      selectedShift: 'all',
+      selectedStatusTab: 'all',
+      selectedTableFilter: '',
+      searchQuery: '',
+      reservations: [],
+      fbConfig: {
+        url: DEFAULT_FB_URL,
+        node: 'reservations',
+        auth: '',
+        liveMode: false
+      },
+      syncState: 'demo',
+      pollTimer: null
+    };
+
+    // ---------- Storage Helpers ----------
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.reservations = parsed;
+        }
+      } catch (_) {}
+      if (!state.reservations.length) {
+        state.reservations = JSON.parse(JSON.stringify(SEED_RESERVATIONS));
+        saveLocalData();
+      }
+      try {
+        const cfgRaw = localStorage.getItem(CONFIG_KEY);
+        if (cfgRaw) {
+          state.fbConfig = { ...state.fbConfig, ...JSON.parse(cfgRaw) };
+        }
+      } catch (_) {}
+    }
+
+    function saveLocalData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.reservations));
+      } catch (_) {}
+    }
+
+    function saveFbConfig() {
+      try {
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(state.fbConfig));
+      } catch (_) {}
+    }
+
+    // ---------- Firebase RTDB REST Sync ----------
+    function buildFbEndpoint(subPath = '') {
+      const base = (state.fbConfig.url || DEFAULT_FB_URL).replace(/\/+$/, '');
+      const node = (state.fbConfig.node || 'reservations').replace(/^\/+|\/+$/g, '');
+      const path = subPath ? `${node}/${subPath}` : node;
+      const authQuery = state.fbConfig.auth ? `?auth=${encodeURIComponent(state.fbConfig.auth)}` : '';
+      return `${base}/${path}.json${authQuery}`;
+    }
+
+    async function fetchFromFirebase(silent = false) {
+      if (!state.fbConfig.liveMode) return false;
+      try {
+        const res = await fetch(buildFbEndpoint());
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          const arr = Object.entries(data).map(([k, v]) => ({ ...v, id: v.id || k }));
+          state.reservations = arr;
+          saveLocalData();
+        } else if (data === null) {
+          state.reservations = [];
+        }
+        state.syncState = 'live';
+        updateSyncBadge();
+        renderAll();
+        if (!silent) showToast('Synced with virasat-pos-sync (asia-southeast1)', 'success');
+        return true;
+      } catch (err) {
+        state.syncState = 'error';
+        updateSyncBadge();
+        if (!silent) showToast(`Firebase sync failed (${err.message}). Using local cache.`, 'error');
+        return false;
+      }
+    }
+
+    async function pushReservationToFirebase(item) {
+      if (!state.fbConfig.liveMode) return;
+      try {
+        const res = await fetch(buildFbEndpoint(item.id), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(item)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.syncState = 'live';
+        updateSyncBadge();
+      } catch (err) {
+        state.syncState = 'error';
+        updateSyncBadge();
+        showToast('Saved locally — Firebase write failed', 'error');
+      }
+    }
+
+    async function deleteReservationFromFirebase(id) {
+      if (!state.fbConfig.liveMode) return;
+      try {
+        const res = await fetch(buildFbEndpoint(id), { method: 'DELETE' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      } catch (_) {
+        showToast('Removed locally — Firebase delete failed', 'error');
+      }
+    }
+
+    function startPolling() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      if (state.fbConfig.liveMode) {
+        state.pollTimer = setInterval(() => fetchFromFirebase(true), 15000);
+      }
+    }
+
+    // ---------- UI Helpers ----------
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-rose-700 text-white',
+        info: 'bg-stone-900 text-white'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg ${colors[type] || colors.info} transition-opacity`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      if (state.syncState === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'Live: virasat-pos-sync';
+      } else if (state.syncState === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        label.textContent = 'Sync Error (Local)';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Demo Mode (Local)';
+      }
+    }
+
+    function applyLanguage() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('searchInput').placeholder =
+        state.lang === 'hi' ? 'नाम, फ़ोन या टेबल खोजें...' : 'Search name, phone, table...';
+    }
+
+    function getShiftForTime(timeStr) {
+      if (!timeStr) return 'dinner';
+      const hr = parseInt(timeStr.split(':')[0], 10);
+      if (hr < 16) return 'lunch';
+      if (hr < 19) return 'evening';
+      return 'dinner';
+    }
+
+    function formatTime12h(timeStr) {
+      if (!timeStr) return '--:--';
+      const [h, m] = timeStr.split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const hr12 = h % 12 || 12;
+      return `${hr12}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    function getFilteredReservations() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.reservations
+        .filter(r => {
+          if (state.selectedDate && r.date !== state.selectedDate) return false;
+          if (state.selectedShift !== 'all' && getShiftForTime(r.time) !== state.selectedShift) return false;
+          if (state.selectedStatusTab !== 'all') {
+            if (state.selectedStatusTab === 'closed') {
+              if (r.status !== 'completed' && r.status !== 'cancelled') return false;
+            } else if (r.status !== state.selectedStatusTab) {
+              return false;
+            }
+          }
+          if (state.selectedTableFilter && r.tableId !== state.selectedTableFilter) return false;
+          if (q) {
+            const hay = `${r.guestName} ${r.phone} ${r.tableId} ${r.occasion} ${r.notes}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    }
+
+    // ---------- Rendering ----------
+    function renderQuickDates() {
+      const dates = [
+        { val: '2026-12-15', label: 'Dec 15 (Today)' },
+        { val: '2026-12-16', label: 'Dec 16' },
+        { val: '2026-12-17', label: 'Dec 17 · Opening' },
+        { val: '2026-12-18', label: 'Dec 18' }
+      ];
+      const wrap = document.getElementById('quickDatePills');
+      wrap.innerHTML = dates.map(d => {
+        const active = state.selectedDate === d.val;
+        return `<button type="button" data-date="${d.val}"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            active ? 'bg-stone-900 text-white shadow-xs' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+          }">${d.label}</button>`;
+      }).join('');
+      document.getElementById('datePicker').value = state.selectedDate;
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedDate = btn.dataset.date;
+          renderAll();
+        });
+      });
+    }
+
+    function renderShiftPills() {
+      const shifts = [
+        { id: 'all', label: 'All' },
+        { id: 'lunch', label: 'Lunch' },
+        { id: 'evening', label: 'Evening' },
+        { id: 'dinner', label: 'Dinner' }
+      ];
+      const wrap = document.getElementById('shiftPills');
+      wrap.innerHTML = shifts.map(s => {
+        const active = state.selectedShift === s.id;
+        return `<button type="button" data-shift="${s.id}"
+          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+            active ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-600 hover:text-stone-900'
+          }">${s.label}</button>`;
+      }).join('');
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedShift = btn.dataset.shift;
+          renderAll();
+        });
+      });
+    }
+
+    function renderStatusTabs() {
+      const tabs = [
+        { id: 'all', label: 'All' },
+        { id: 'confirmed', label: 'Confirmed' },
+        { id: 'seated', label: 'Seated' },
+        { id: 'waitlist', label: 'Waitlist' },
+        { id: 'closed', label: 'Done / Cancelled' }
+      ];
+      const wrap = document.getElementById('statusTabs');
+      wrap.innerHTML = tabs.map(t => {
+        const active = state.selectedStatusTab === t.id;
+        return `<button type="button" data-tab="${t.id}"
+          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+            active ? 'bg-amber-600 text-white' : 'text-stone-600 hover:bg-stone-200/70'
+          }">${t.label}</button>`;
+      }).join('');
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedStatusTab = btn.dataset.tab;
+          renderAll();
+        });
+      });
+    }
+
+    function renderKpis() {
+      const dayItems = state.reservations.filter(r => r.date === state.selectedDate && r.status !== 'cancelled');
+      const totalGuests = dayItems.reduce((acc, r) => acc + (Number(r.guests) || 0), 0);
+      const cabinsBooked = new Set(
+        dayItems.filter(r => r.tableId && r.tableId.startsWith('CABIN-') && (r.status === 'confirmed' || r.status === 'seated'))
+          .map(r => r.tableId)
+      ).size;
+      const seatedCount = dayItems.filter(r => r.status === 'seated').length;
+      const waitlistCount = dayItems.filter(r => r.status === 'waitlist').length;
+
+      document.getElementById('kpiTotalBookings').textContent = dayItems.length;
+      document.getElementById('kpiTotalGuests').textContent = totalGuests;
+      document.getElementById('kpiCabinsBooked').textContent = `${cabinsBooked} / 3`;
+      document.getElementById('kpiSeatedWaitlist').textContent = `${seatedCount} / ${waitlistCount}`;
+    }
+
+    function renderReservationsList() {
+      const list = document.getElementById('reservationsList');
+      const items = getFilteredReservations();
+
+      if (!items.length) {
+        list.innerHTML = `
+          <div class="p-10 text-center space-y-2">
+            <p class="text-sm font-semibold text-stone-700">No reservations match this view</p>
+            <p class="text-xs text-stone-500">Try switching dates, clearing filters, or click "+ New Booking".</p>
+          </div>`;
+        return;
+      }
+
+      const badgeMap = {
+        confirmed: 'bg-amber-100 text-amber-800 border-amber-200',
+        seated: 'bg-rose-100 text-rose-800 border-rose-200',
+        waitlist: 'bg-sky-100 text-sky-800 border-sky-200',
+        completed: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        cancelled: 'bg-stone-100 text-stone-500 border-stone-200'
+      };
+
+      list.innerHTML = items.map(r => {
+        const space = FLOOR_SPACES.find(s => s.id === r.tableId);
+        const spaceLabel = space ? space.name : 'Unassigned';
+        const statusCls = badgeMap[r.status] || badgeMap.confirmed;
+
+        return `
+          <div class="p-4 hover:bg-stone-50/70 transition-colors space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-stone-900">${escapeHtml(r.guestName)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${statusCls} capitalize">${escapeHtml(r.status)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-700">${escapeHtml(r.occasion || 'Dining')}</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-stone-600 flex-wrap">
+                  <span class="font-semibold text-stone-800">${formatTime12h(r.time)}</span>
+                  <span>· ${r.guests} Guests</span>
+                  <span>· ${escapeHtml(r.phone)}</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold ${space ? 'bg-stone-900 text-white' : 'bg-stone-200 text-stone-700'}">
+                    ${escapeHtml(spaceLabel)}
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${r.status === 'confirmed' || r.status === 'waitlist' ? `
+                  <button type="button" data-action="seat" data-id="${r.id}"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">
+                    Seat Now
+                  </button>` : ''}
+                ${r.status === 'seated' ? `
+                  <button type="button" data-action="complete" data-id="${r.id}"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-white transition-colors">
+                    Check Out
+                  </button>` : ''}
+                <button type="button" data-action="edit" data-id="${r.id}"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-stone-300 hover:bg-stone-100 text-stone-700 transition-colors">
+                  Edit
+                </button>
+                <button type="button" data-action="delete" data-id="${r.id}"
+                  class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Delete">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            ${r.notes ? `<p class="text-xs text-stone-500 bg-stone-50 px-3 py-1.5 rounded-lg border border-stone-100">${escapeHtml(r.notes)}</p>` : ''}
+          </div>`;
+      }).join('');
+
+      list.querySelectorAll('button[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => handleCardAction(btn.dataset.action, btn.dataset.id));
+      });
+    }
+
+    function renderFloorMap() {
+      const dayShiftItems = state.reservations.filter(r => {
+        if (r.date !== state.selectedDate) return false;
+        if (state.selectedShift !== 'all' && getShiftForTime(r.time) !== state.selectedShift) return false;
+        return r.status === 'confirmed' || r.status === 'seated';
+      });
+
+      const clearBtn = document.getElementById('clearTableFilterBtn');
+      clearBtn.classList.toggle('hidden', !state.selectedTableFilter);
+
+      const renderSpaceCard = (space) => {
+        const bookings = dayShiftItems.filter(r => r.tableId === space.id);
+        const isSeated = bookings.some(b => b.status === 'seated');
+        const isReserved = bookings.length > 0 && !isSeated;
+        const isSelected = state.selectedTableFilter === space.id;
+
+        let cardCls = 'border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 text-emerald-950';
+        let dotCls = 'bg-emerald-500';
+        let statusTxt = 'Available';
+
+        if (isSeated) {
+          cardCls = 'border-rose-300 bg-rose-50 hover:bg-rose-100/80 text-rose-950';
+          dotCls = 'bg-rose-500';
+          statusTxt = `Seated (${bookings[0].guestName.split(' ')[0]})`;
+        } else if (isReserved) {
+          cardCls = 'border-amber-300 bg-amber-50 hover:bg-amber-100/80 text-amber-950';
+          dotCls = 'bg-amber-500';
+          statusTxt = `${bookings.length} Booked · ${formatTime12h(bookings[0].time)}`;
+        }
+
+        const ringCls = isSelected ? 'ring-2 ring-stone-900' : '';
+
+        return `
+          <button type="button" data-space-id="${space.id}"
+            class="text-left p-2.5 rounded-xl border transition-all ${cardCls} ${ringCls}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold truncate">${space.type === 'cabin' ? space.name : space.short}</span>
+              <span class="w-2 h-2 rounded-full shrink-0 ${dotCls}"></span>
+            </div>
+            <p class="text-[11px] opacity-75 mt-0.5">${space.capacity} pax</p>
+            <p class="text-[11px] font-semibold mt-1 truncate">${escapeHtml(statusTxt)}</p>
+          </button>`;
+      };
+
+      document.getElementById('cabinsGrid').innerHTML =
+        FLOOR_SPACES.filter(s => s.type === 'cabin').map(renderSpaceCard).join('');
+      document.getElementById('tablesGrid').innerHTML =
+        FLOOR_SPACES.filter(s => s.type === 'table').map(renderSpaceCard).join('');
+
+      document.querySelectorAll('[data-space-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.spaceId;
+          const hasBooking = dayShiftItems.some(r => r.tableId === id);
+          if (hasBooking) {
+            state.selectedTableFilter = state.selectedTableFilter === id ? '' : id;
+            renderAll();
+          } else {
+            openBookingModal({ tableId: id, date: state.selectedDate });
+          }
+        });
+      });
+    }
+
+    function renderAll() {
+      renderQuickDates();
+      renderShiftPills();
+      renderStatusTabs();
+      renderKpis();
+      renderReservationsList();
+      renderFloorMap();
+      applyLanguage();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // ---------- Actions & Modals ----------
+    function handleCardAction(action, id) {
+      const idx = state.reservations.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const item = state.reservations[idx];
+
+      if (action === 'seat') {
+        if (!item.tableId) {
+          openBookingModal(item);
+          showToast('Assign a table or cabin before seating', 'info');
+          return;
+        }
+        item.status = 'seated';
+        saveLocalData();
+        pushReservationToFirebase(item);
+        showToast(`${item.guestName} marked as Seated`, 'success');
+        renderAll();
+      } else if (action === 'complete') {
+        item.status = 'completed';
+        saveLocalData();
+        pushReservationToFirebase(item);
+        showToast(`${item.guestName} checked out`, 'success');
+        renderAll();
+      } else if (action === 'edit') {
+        openBookingModal(item);
+      } else if (action === 'delete') {
+        state.reservations.splice(idx, 1);
+        saveLocalData();
+        deleteReservationFromFirebase(id);
+        showToast('Reservation removed', 'info');
+        renderAll();
+      }
+    }
+
+    function populateTableSelect(selectedVal = '') {
+      const sel = document.getElementById('formTable');
+      sel.innerHTML = `<option value="">Unassigned / Auto</option>` +
+        FLOOR_SPACES.map(s => `<option value="${s.id}">${s.name} (${s.capacity} pax)</option>`).join('');
+      sel.value = selectedVal || '';
+    }
+
+    function checkConflict() {
+      const id = document.getElementById('formBookingId').value;
+      const date = document.getElementById('formDate').value;
+      const time = document.getElementById('formTime').value;
+      const tableId = document.getElementById('formTable').value;
+      const warnBox = document.getElementById('conflictWarning');
+      const warnText = document.getElementById('conflictText');
+
+      if (!tableId || !date || !time) {
+        warnBox.classList.add('hidden');
+        return;
+      }
+
+      const toMins = t => {
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+      };
+      const targetMins = toMins(time);
+      const conflict = state.reservations.find(r =>
+        r.id !== id &&
+        r.date === date &&
+        r.tableId === tableId &&
+        (r.status === 'confirmed' || r.status === 'seated') &&
+        Math.abs(toMins(r.time) - targetMins) < 90
+      );
+
+      if (conflict) {
+        warnText.textContent = `Heads up: ${conflict.guestName} is already booked on ${tableId} at ${formatTime12h(conflict.time)}.`;
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+    }
+
+    function openBookingModal(prefill = {}) {
+      const isEdit = Boolean(prefill.id);
+      document.getElementById('modalTitle').textContent = isEdit ? 'Edit Reservation' : 'New Table Reservation';
+      document.getElementById('formBookingId').value = prefill.id || '';
+      document.getElementById('formGuestName').value = prefill.guestName || '';
+      document.getElementById('formPhone').value = prefill.phone || '';
+      document.getElementById('formDate').value = prefill.date || state.selectedDate;
+      document.getElementById('formTime').value = prefill.time || '19:30';
+      document.getElementById('formGuests').value = prefill.guests || 4;
+      populateTableSelect(prefill.tableId || '');
+      document.getElementById('formOccasion').value = prefill.occasion || 'Family Dining';
+      document.getElementById('formStatus').value = prefill.status || 'confirmed';
+      document.getElementById('formNotes').value = prefill.notes || '';
+      checkConflict();
+      document.getElementById('bookingModal').classList.remove('hidden');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+    }
+
+    function openSyncModal() {
+      document.getElementById('fbUrlInput').value = state.fbConfig.url || DEFAULT_FB_URL;
+      document.getElementById('fbNodeInput').value = state.fbConfig.node || 'reservations';
+      document.getElementById('fbAuthInput').value = state.fbConfig.auth || '';
+      document.getElementById('syncTestResult').classList.add('hidden');
+      document.getElementById('syncModal').classList.remove('hidden');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('syncModal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ---------- Event Listeners ----------
+    document.getElementById('datePicker').addEventListener('change', e => {
+      state.selectedDate = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderReservationsList();
+    });
+
+    document.getElementById('clearTableFilterBtn').addEventListener('click', () => {
+      state.selectedTableFilter = '';
+      renderAll();
+    });
+
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      state.lang = state.lang === 'en' ? 'hi' : 'en';
+      renderAll();
+    });
+
+    document.getElementById('newBookingBtn').addEventListener('click', () => openBookingModal());
+
+    document.getElementById('quickWalkinBtn').addEventListener('click', () => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      openBookingModal({
+        occasion: 'Walk-in',
+        status: 'waitlist',
+        time: `${hh}:${mm}`
+      });
+    });
+
+    document.getElementById('closeBookingModalBtn').addEventListener('click', closeBookingModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeBookingModal);
+    ['formDate', 'formTime', 'formTable'].forEach(id => {
+      document.getElementById(id).addEventListener('change', checkConflict);
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const existingId = document.getElementById('formBookingId').value;
+      const item = {
+        id: existingId || `VB-${Date.now().toString().slice(-5)}`,
+        guestName: document.getElementById('formGuestName').value.trim(),
+        phone: document.getElementById('formPhone').value.trim(),
+        date: document.getElementById('formDate').value,
+        time: document.getElementById('formTime').value,
+        guests: Number(document.getElementById('formGuests').value) || 2,
+        tableId: document.getElementById('formTable').value,
+        occasion: document.getElementById('formOccasion').value,
+        status: document.getElementById('formStatus').value,
+        notes: document.getElementById('formNotes').value.trim()
+      };
+
+      if (existingId) {
+        const idx = state.reservations.findIndex(r => r.id === existingId);
+        if (idx !== -1) state.reservations[idx] = item;
+      } else {
+        state.reservations.unshift(item);
+        state.selectedDate = item.date;
+      }
+
+      saveLocalData();
+      pushReservationToFirebase(item);
+      closeBookingModal();
+      showToast(existingId ? 'Reservation updated' : 'Reservation added', 'success');
+      renderAll();
+    });
+
+    document.getElementById('syncStatusBtn').addEventListener('click', openSyncModal);
+    document.getElementById('closeSyncModalBtn').addEventListener('click', closeSyncModal);
+
+    document.getElementById('useDemoModeBtn').addEventListener('click', () => {
+      state.fbConfig.liveMode = false;
+      state.syncState = 'demo';
+      saveFbConfig();
+      startPolling();
+      updateSyncBadge();
+      closeSyncModal();
+      showToast('Switched to Local Demo Mode', 'info');
+    });
+
+    document.getElementById('connectLiveBtn').addEventListener('click', async () => {
+      state.fbConfig.url = document.getElementById('fbUrlInput').value.trim() || DEFAULT_FB_URL;
+      state.fbConfig.node = document.getElementById('fbNodeInput').value.trim() || 'reservations';
+      state.fbConfig.auth = document.getElementById('fbAuthInput').value.trim();
+      state.fbConfig.liveMode = true;
+      saveFbConfig();
+
+      const ok = await fetchFromFirebase(false);
+      const box = document.getElementById('syncTestResult');
+      box.classList.remove('hidden');
+      if (ok) {
+        box.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        box.textContent = 'Connected! Live polling every 15s from virasat-pos-sync.';
+        startPolling();
+      } else {
+        box.className = 'p-3 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200';
+        box.textContent = 'Could not reach database or auth required. Check rules/token or use Demo Mode.';
+      }
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = JSON.stringify({ [state.fbConfig.node || 'reservations']: state.reservations }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `virasat-book-${state.selectedDate}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Reservations JSON exported', 'success');
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      state.reservations = JSON.parse(JSON.stringify(SEED_RESERVATIONS));
+      saveLocalData();
+      renderAll();
+      showToast('Demo data restored', 'info');
+    });
+
+    // ---------- Boot ----------
+    loadLocalData();
+    updateSyncBadge();
+    renderAll();
+    if (state.fbConfig.liveMode) {
+      fetchFromFirebase(true);
+      startPolling();
+    }
+  </script>
+</body>
+</html>
